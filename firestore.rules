@@ -2,8 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function isChallengeOwner(challengeId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/challenges/$(challengeId)).data.ownerUid == request.auth.uid;
+    }
 
     match /challenges/{challengeId} {
+      // Challenge questions and options are visible to authenticated friends.
+      // Correct answers are stored separately in answerKeys.
       allow read: if signedIn();
       allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid
@@ -19,9 +25,22 @@ service cloud.firestore {
           && request.resource.data.answers is list
           && request.resource.data.answers.size() == 10
           && exists(/databases/$(database)/documents/challenges/$(challengeId));
-        allow read: if signedIn()
-          && get(/databases/$(database)/documents/challenges/$(challengeId)).data.ownerUid == request.auth.uid;
+        allow read: if isChallengeOwner(challengeId);
         allow update, delete: if false;
+      }
+
+      // Public leaderboard contains only name, score and rank. It never contains answers.
+      // Only the challenge creator can publish or update leaderboard entries.
+      match /leaderboard/{entryId} {
+        allow read: if signedIn();
+        allow create, update: if isChallengeOwner(challengeId)
+          && request.resource.data.friendName is string
+          && request.resource.data.score is int
+          && request.resource.data.score >= 0
+          && request.resource.data.score <= 10
+          && request.resource.data.rank is int
+          && request.resource.data.rank >= 1;
+        allow delete: if isChallengeOwner(challengeId);
       }
     }
 
