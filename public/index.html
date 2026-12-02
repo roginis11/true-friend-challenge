@@ -79,6 +79,7 @@ function renderBuilder(){
  $("builder").querySelectorAll("[data-text]").forEach(el=>el.oninput=()=>questions[+el.dataset.text].text=el.value);
  $("builder").querySelectorAll("[data-image]").forEach(el=>el.onchange=()=>{questions[+el.dataset.image].imageUrl=el.value;renderBuilder()});
  $("builder").querySelectorAll("[data-option]").forEach(el=>el.oninput=()=>{let [i,j]=el.dataset.option.split("|").map(Number);questions[i].options[j]=el.value});
+ $("builder").querySelectorAll("input[type=radio]").forEach(el=>el.onchange=()=>{let i=Number(el.name.replace("correct", ""));questions[i].correct=Number(el.value)});
  $("builder").querySelectorAll("[data-emoji]").forEach(el=>el.onclick=()=>{let [i,e]=el.dataset.emoji.split("|");questions[+i].emoji=e;renderBuilder()});
  $("builder").querySelectorAll("[data-remove]").forEach(el=>el.onclick=()=>{questions.splice(+el.dataset.remove,1);renderBuilder()});
 }
