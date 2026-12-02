@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    match /challenges/{challengeId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.creatorName is string
+        && request.resource.data.questions is list
+        && request.resource.data.questions.size() == 10;
+      allow update, delete: if false;
+
+      match /submissions/{submissionId} {
+        allow create: if signedIn()
+          && request.resource.data.friendName is string
+          && request.resource.data.friendName.size() > 0
+          && request.resource.data.answers is list
+          && request.resource.data.answers.size() == 10
+          && exists(/databases/$(database)/documents/challenges/$(challengeId));
+        allow read: if signedIn()
+          && get(/databases/$(database)/documents/challenges/$(challengeId)).data.ownerUid == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
+    match /answerKeys/{challengeId} {
+      allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.correctAnswers is list
+        && request.resource.data.correctAnswers.size() == 10
+        && exists(/databases/$(database)/documents/challenges/$(challengeId))
+        && get(/databases/$(database)/documents/challenges/$(challengeId)).data.ownerUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}

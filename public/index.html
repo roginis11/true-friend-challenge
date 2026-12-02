@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🤭True Friend Challenge💗</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#004b65;font-family:Arial,sans-serif;color:#263238}
+main{max-width:680px;margin:16px auto;background:#fff;padding:22px;border-radius:22px;box-shadow:0 8px 24px #002b3a}
+h1{color:#e84393;text-align:center;margin:5px 0}h2{color:#e84393}p.sub{text-align:center;color:#607d8b}
+.card{background:#f5fbfd;padding:15px;border-radius:15px;margin:14px 0}
+.q{border:1px solid #dcecf2;padding:13px;border-radius:13px;margin:12px 0}
+button{display:block;width:100%;;padding:13px;margin:10px 0;background:#89cff0;border:0;border-radius:12px;color:#17475a;font-size:16px;font-weight:bold;cursor:pointer}
+button.pink{background:#e84393;color:white}button:disabled{opacity:.55}
+input[type=text]{width:100%;padding:12px;border:1px solid #b7d5df;border-radius:10px;font-size:16px}
+label{display:block;margin:8px 0;line-height:1.4}.opt{background:#f1f9fc;padding:9px;border-radius:9px;margin:6px 0}
+.small{font-size:13px;color:#607d8b}.hide{display:none}.center{text-align:center}.emoji{font-size:70px;text-align:center}
+.score{font-size:34px;color:#e84393;font-weight:bold;text-align:center}
+a{color:#007da5;word-break:break-all}.pill{display:inline-block;background:#eaf7fc;padding:6px 10px;border-radius:20px;font-size:12px}
+</style>
+</head>
+<body><main>
+<h1>❤️ True Friend Challenge</h1><p class="sub">How well does your friend know you?</p>
+<div id="status" class="small center">Connecting securely…</div>
+
+<section id="home" class="hide">
+ <div class="card"><h2>Welcome!</h2><label>Enter your name</label><input id="homeName" type="text" maxlength="35" placeholder="Your name">
+ <button class="pink" onclick="continueHome()">Continue ❤️</button></div>
+ <p class="small center">Create a challenge or open a friend's shared link.</p>
+ <button onclick="showCreate()">Create a new challenge</button>
+ <button id="myChallengesBtn" onclick="showMyChallenges()">My challenges & scores</button>
+</section>
+
+<section id="create" class="hide">
+ <h2>Choose your 10 questions</h2><p class="small">Select exactly 10 questions. Then choose the answer you think is correct for each one.</p>
+ <div id="bank"></div><p id="pickCount" class="small">0 / 10 selected</p>
+ <button class="pink" onclick="createChallenge()">Create share link</button>
+ <button onclick="goHome()">Back</button><p id="createMsg" class="small"></p>
+</section>
+
+<section id="created" class="hide">
+ <h2>Your challenge is ready! 💌</h2><div class="card"><label>Share this link with your friends</label><input id="challengeUrl" readonly><button onclick="copyChallenge()">Copy challenge link</button></div>
+ <button onclick="showMyChallenges()">View my challenge results</button><button onclick="goHome()">Home</button>
+</section>
+
+<section id="play" class="hide">
+ <h2 id="playTitle">Your friend challenged you!</h2>
+ <div class="card" id="playerStart"><label>Enter your name to start</label><input id="playerName" type="text" maxlength="35" placeholder="Your name"><button class="pink" onclick="startQuiz()">Start quiz ❤️</button></div>
+ <div id="quizArea" class="hide"><div id="playQuestions"></div>
+ <button class="pink" onclick="submitQuiz()">Submit my answers ❤️</button></div><button onclick="goHome()">Cancel</button>
+ <p id="playMsg" class="small"></p>
+</section>
+
+<section id="result" class="hide">
+ <h2 class="center">Your Friendship Score</h2><div class="emoji" id="resultEmoji">🥰</div><div class="score" id="score"></div>
+ <p class="center" id="resultText"></p><p class="small center">Your result is saved. The creator can also see your score.</p>
+ <button onclick="shareScore()">Share my score</button><button onclick="goHome()">Home</button>
+</section>
+
+<section id="mine" class="hide">
+ <h2>My challenges & scores</h2><div id="mineList" class="small">Loading…</div><button onclick="goHome()">Home</button>
+</section>
+<p class="small center">Made with friendship ❤️</p>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, query, where, orderBy, limit, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
+
+const firebaseConfig = {
+ apiKey:"AIzaSyDSBtGd3EvVBroA2pTZq0zWaqjMM3C_xtg",
+ authDomain:"true-friend-challenge.firebaseapp.com",
+ projectId:"true-friend-challenge",
+ storageBucket:"true-friend-challenge.firebasestorage.app",
+ messagingSenderId:"745048864840",
+ appId:"1:745048864840:web:9f3a47a7a58f66360c007d",
+ measurementId:"G-RDX5YZWXSK"
+};
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app), functions=getFunctions(app,"us-central1");
+const scoreQuiz=httpsCallable(functions,"scoreQuiz");
+let user=null, displayName="", selected=[], currentChallenge=null, lastScore=null;
+const bank=[
+["What do you like most about me?",["My kindness","My sense of humour","My honesty","All of these"]],
+["When did we become good friends?",["At school/college","Online","Through another friend","I don't remember"]],
+["Can you keep my secrets?",["Always","Sometimes","Never","Only small secrets"]],
+["What is my favourite memory with you?",["Our first meeting","A trip together","A funny moment","A long conversation"]],
+["What makes our friendship special?",["Trust","Fun","Support","All of these"]],
+["What would I do if you felt sad?",["Ignore you","Listen and support you","Laugh at you","Change the topic"]],
+["What is my favourite way to spend free time?",["Watching movies","Listening to music","Going out","Sleeping"]],
+["How would you describe me in three words?",["Kind, funny, caring","Quiet, serious, shy","Bold, strict, busy","No idea"]],
+["What makes me angry quickly?",["Being ignored","Lies","Waiting","All of these"]],
+["What is my biggest strength?",["Confidence","Patience","Helping others","You know best"]],
+["Who is more talkative between us?",["Me","You","Both equally","Neither"]],
+["Who gets ready faster?",["Me","You","Same time","It depends"]],
+["What is my funniest habit?",["Talking to myself","Laughing loudly","Forgetting things","Making silly faces"]],
+["If we went on a trip, who might get lost first?",["Me","You","Both of us","Neither"]],
+["What nickname suits me best?",["Cutie","Drama king/queen","Sleepyhead","Bestie"]],
+["What would I choose on a free day?",["A movie","A long nap","A day out","Staying with friends"]],
+["Which message am I most likely to send?",["Where are you?","I'm hungry","Call me","All of these"]],
+["What is my favourite type of outing?",["Shopping","Food trip","Nature trip","Movie"]],
+["If I became famous, why would it be?",["My talent","My comedy","My kindness","My stylish look"]],
+["What would I do if you called me at midnight?",["Answer immediately","Ask what happened","Ignore the call","Call back later"]],
+["What cheers me up instantly?",["Food","Music","Friends","All of these"]],
+["What should you do if I am having a bad day?",["Give me space","Listen to me","Make me laugh","Ask what I need"]],
+["What do I value most in friendship?",["Trust","Honesty","Loyalty","All of these"]],
+["What is one thing I never want in friendship?",["Lies","Arguments","Distance","All of these"]],
+["What would I miss most if we stopped talking?",["Our chats","Our jokes","Our memories","Everything"]],
+["Which is my biggest dream?",["A successful career","Travel the world","Make my family proud","Not sure yet"]],
+["What is my comfort food?",["Pizza","Biryani","Ice cream","Homemade food"]],
+["How do I usually react when I am embarrassed?",["Laugh","Stay quiet","Change the topic","Run away"]],
+["What promise matters most between friends?",["Always be honest","Never judge","Stay supportive","All of these"]],
+["Will our friendship last a long time?",["Definitely","I hope so","Let's make it happen","All of these"]]
+];
+const $=id=>document.getElementById(id);
+function section(id){["home","create","created","play","result","mine"].forEach(x=>$(x).classList.toggle("hide",x!==id));}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+onAuthStateChanged(auth,async u=>{if(u){user=u;$("status").textContent="Connected";const code=new URLSearchParams(location.search).get("c");if(code)await loadChallenge(code);else section("home");}else{try{await signInAnonymously(auth)}catch(e){$("status").textContent="Firebase sign-in failed: "+e.message;}}});
+window.continueHome=()=>{displayName=$("homeName").value.trim();if(!displayName)return alert("Please enter your name.");showCreate();};
+window.showCreate=()=>{if(!displayName)displayName=$("homeName").value.trim();if(!displayName)return alert("Enter your name first.");renderBank();section("create");};
+window.goHome=()=>{history.replaceState({}, "", location.pathname);section("home");};
+function renderBank(){$("bank").innerHTML=bank.map((q,i)=>`<div class="q"><label><input type="checkbox" id="pick${i}" onchange="toggle(${i},this.checked)"> <b>${i+1}. ${safe(q[0])}</b></label><div class="small">Choose the answer you expect:</div>${q[1].map((a,j)=>`<label class="opt"><input type="radio" name="correct${i}" value="${j}"> ${safe(a)}</label>`).join("")}</div>`).join("");}
+window.toggle=(i,on)=>{if(on){if(selected.length>=10){$("pick"+i).checked=false;return alert("You can select only 10 questions.");}selected.push(i);}else selected=selected.filter(x=>x!==i);$("pickCount").textContent=selected.length+" / 10 selected";};
+window.createChallenge=async()=>{try{if(selected.length!==10)return alert("Select exactly 10 questions.");const questions=[];for(const i of selected){const a=document.querySelector(`input[name="correct${i}"]:checked`);if(!a)return alert("Choose the expected answer for question "+(i+1));questions.push({question:bank[i][0],options:bank[i][1]});}
+ const ref=doc(collection(db,"challenges"));const key=questions.map((q,k)=>Number(document.querySelector(`input[name="correct${selected[k]}"]:checked`).value));
+ await setDoc(ref,{creatorName:displayName,ownerUid:user.uid,questions,createdAt:serverTimestamp(),active:true});
+ await setDoc(doc(db,"answerKeys",ref.id),{ownerUid:user.uid,answers:key});
+ currentChallenge=ref.id;$("challengeUrl").value=location.origin+location.pathname+"?c="+ref.id;section("created");
+ }catch(e){$("createMsg").textContent="Could not create challenge: "+e.message;}};
+window.copyChallenge=async()=>{try{await navigator.clipboard.writeText($("challengeUrl").value);alert("Challenge link copied!");}catch(e){$("challengeUrl").select();alert("Copy the selected link.");}};
+async function loadChallenge(id){try{const snap=await getDoc(doc(db,"challenges",id));if(!snap.exists()||!snap.data().active)throw Error("Challenge not found.");currentChallenge=id;const d=snap.data();$("playTitle").textContent=d.creatorName+" challenged you! ❤️";$("playQuestions").innerHTML=d.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${safe(q.question)}</b>${q.options.map((a,j)=>`<label class="opt"><input type="radio" name="ans${i}" value="${j}"> ${safe(a)}</label>`).join("")}</div>`).join("");section("play");}catch(e){section("home");$("status").textContent=e.message;}}
+window.startQuiz=()=>{const name=$("playerName").value.trim();if(!name)return alert("Please enter your name first.");$("playerStart").classList.add("hide");$("quizArea").classList.remove("hide");};
+window.submitQuiz=async()=>{try{const name=$("playerName").value.trim();if(!name)return alert("Enter your name.");const radios=currentQuestionCount();const answers=[];for(let i=0;i<radios;i++){const a=document.querySelector(`input[name="ans${i}"]:checked`);if(!a)return alert("Please answer every question.");answers.push(Number(a.value));}
+ $("playMsg").textContent="Submitting…";const result=await scoreQuiz({challengeId:currentChallenge,playerName:name,answers});lastScore={score:result.data.score,total:result.data.total,creator:result.data.creatorName,player:name};$("score").textContent=lastScore.score+" / "+lastScore.total;$("resultEmoji").textContent=lastScore.score<5?"😢":"🥰";$("resultText").textContent=lastScore.score<5?"Keep learning about each other! 💙":lastScore.score<8?"Great friendship! 💗":"Wow! Bestie goals! ❤️";section("result");}catch(e){$("playMsg").textContent="Could not submit: "+e.message;}};
+function currentQuestionCount(){return document.querySelectorAll("#playQuestions .q").length;}
+window.shareScore=async()=>{const text=`${lastScore.player} scored ${lastScore.score}/${lastScore.total} in ${lastScore.creator}'s True Friend Challenge!`;if(navigator.share)await navigator.share({title:"True Friend Challenge",text});else{await navigator.clipboard.writeText(text);alert("Score copied!");}};
+window.showMyChallenges=async()=>{section("mine");try{const q=query(collection(db,"challenges"),where("ownerUid","==",user.uid),orderBy("createdAt","desc"),limit(30));const snaps=await getDocs(q);if(snaps.empty){$("mineList").textContent="You haven't created any challenges yet.";return;}let html="";for(const s of snaps.docs){const d=s.data();const rs=await getDocs(query(collection(db,"results"),where("challengeId","==",s.id),where("ownerUid","==",user.uid)));html+=`<div class="card"><b>${safe(d.creatorName)}'s challenge</b><p class="small">Link: <a href="${location.origin+location.pathname}?c=${s.id}">Open challenge</a></p><b>Friend scores</b>${rs.empty?"<p class='small'>No friends have answered yet.</p>":rs.docs.map(r=>`<p>${safe(r.data().playerName)} — <b>${r.data().score}/10</b></p>`).join("")}</div>`;}$("mineList").innerHTML=html;}catch(e){$("mineList").textContent="Could not load scores: "+e.message;}};
+</script></body></html>

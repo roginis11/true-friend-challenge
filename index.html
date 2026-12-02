@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>True Friend Challenge</title>
+<style>
+:root{--bg:#071c2d;--panel:#102b43;--panel2:#173751;--pink:#ff4fa3;--purple:#9b72ff;--text:#f6f2ff;--muted:#b8c5d8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#17395b,var(--bg) 65%);font-family:Arial,sans-serif;color:var(--text);padding:18px}
+.wrap{max-width:760px;margin:20px auto;background:rgba(13,36,57,.96);border:1px solid #31516d;border-radius:24px;padding:22px;box-shadow:0 0 28px #8a55ff24}
+h1{text-align:center;color:#ff75b7;text-shadow:0 0 16px #ff4fa366;margin:4px 0}h2{color:#d8c7ff}.sub{text-align:center;color:var(--muted)}
+.card,.qcard{background:var(--panel);border:1px solid #31516d;border-radius:16px;padding:15px;margin:13px 0}
+input[type=text],input[type=url],textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #526d8b;background:#091f32;color:white;font-size:16px;margin:6px 0}
+textarea{min-height:65px;resize:vertical}label{display:block;margin:9px 0;color:#edf2ff}.muted{color:var(--muted);font-size:13px}.btn{border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(100deg,var(--purple),var(--pink));color:white;font-weight:bold;font-size:15px;width:100%;margin:7px 0;box-shadow:0 0 15px #9b72ff44;cursor:pointer}.btn.secondary{background:#244763;box-shadow:none}.btn.small{width:auto;padding:8px 11px;margin:4px}.hidden{display:none!important}.option{display:block;padding:10px;background:#173751;border-radius:10px;margin:7px 0}.option input{margin-right:8px}.emojirow{display:flex;gap:6px;flex-wrap:wrap}.emoji{background:#244763;border:1px solid #52708e;border-radius:9px;padding:7px;font-size:22px;cursor:pointer}.emoji.chosen{border:2px solid var(--pink);background:#49305d}.preview{max-width:100%;max-height:190px;display:block;margin:8px auto;border-radius:12px}.progress{height:8px;background:#28465e;border-radius:9px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink))}.status{color:#ffd0e6;white-space:pre-wrap}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.score{font-size:25px;color:#ff8fc4;font-weight:bold}.qtitle{font-weight:bold}.tiny{font-size:12px;color:#bdcce0}
+</style>
+</head>
+<body><main class="wrap">
+<h1>💜 True Friend Challenge 💗</h1><p class="sub">Create your own questions. Challenge your bestie!</p>
+<div id="loading" class="card">Connecting securely to Firebase…</div>
+<section id="creator" class="hidden">
+ <div class="card"><h2>✨ Create your challenge</h2><label>Your name</label><input id="creatorName" type="text" maxlength="35" placeholder="Enter your name"><p class="muted">Create 10 questions. Add your own emojis and optional image links, then choose the correct answer.</p></div>
+ <div id="builder"></div>
+ <button class="btn secondary" id="addQuestion">＋ Add a question</button>
+ <button class="btn" id="createBtn">Create my challenge link 💌</button><p id="createMsg" class="status"></p>
+ <div id="shareBox" class="card hidden"><h2>🎉 Your link is ready!</h2><input id="shareUrl" readonly><button class="btn" id="copyBtn">Copy challenge link</button><button class="btn secondary" id="dashboardBtn">Open my creator dashboard</button></div>
+ <div class="card"><h2>📊 My challenges</h2><p class="muted">Challenges created on this browser.</p><div id="myChallenges"></div></div>
+</section>
+<section id="friend" class="hidden">
+ <div class="card"><h2 id="friendHeading">Your friend challenged you!</h2><label>Your name</label><input id="friendName" type="text" maxlength="35" placeholder="Enter your name"><div class="progress"><div class="bar" id="progressBar"></div></div><div id="oneQuestion"></div><div class="row"><button class="btn secondary" id="prevBtn">← Back</button><button class="btn" id="nextBtn">Next →</button></div><p id="friendMsg" class="status"></p></div>
+</section>
+<section id="done" class="hidden card"><div style="text-align:center;font-size:64px">💌</div><h2 style="text-align:center">Answers submitted!</h2><p class="sub">Your friend will see your answers and friendship score in their creator dashboard. Thanks for playing!</p></section>
+<section id="dashboard" class="hidden">
+ <div class="card"><h2>🔐 Creator dashboard</h2><p class="muted">Only the creator account on this browser can view the answer key and scores.</p><div id="dashContent"></div></div>
+</section>
+<p class="tiny" style="text-align:center">Made with friendship 💜</p>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc,collection,addDoc,getDocs,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+const firebaseConfig = {"apiKey": "AIzaSyDSBtGd3EvVBroA2pTZq0zWaqjMM3C_xtg", "authDomain": "true-friend-challenge.firebaseapp.com", "projectId": "true-friend-challenge", "storageBucket": "true-friend-challenge.firebasestorage.app", "messagingSenderId": "745048864840", "appId": "1:745048864840:web:9f3a47a7a58f66360c007d", "measurementId": "G-RDX5YZWXSK"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let uid=null,questions=[],current=0,answers={},activeId=null,activeChallenge=null;
+const emojis=["💜","❤️","🥰","😂","😎","🥺","🌸","✨","🔥","🎀","🐼","🐱","🐻","🍕","🎧","⚽","🌈","⭐","💐","🦋"];
+function show(id){["loading","creator","friend","done","dashboard"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function blankQuestion(){return {text:"",emoji:"💜",imageUrl:"",options:["","","",""],correct:0}}
+function renderBuilder(){
+ $("builder").innerHTML=questions.map((q,i)=>`<div class="qcard" data-i="${i}"><div class="row"><h2>Question ${i+1}</h2><button class="btn small secondary" data-remove="${i}" ${questions.length<=1?"disabled":""}>Remove</button></div>
+ <label>Question text</label><textarea data-text="${i}" placeholder="Type your own question">${escapeHtml(q.text)}</textarea>
+ <label>Choose an emoji</label><div class="emojirow">${emojis.map(e=>`<button type="button" class="emoji ${q.emoji===e?"chosen":""}" data-emoji="${i}|${e}">${e}</button>`).join("")}</div>
+ <label>Image URL (optional)</label><input type="url" data-image="${i}" placeholder="Paste an image link (https://…)" value="${escapeHtml(q.imageUrl)}">
+ ${q.imageUrl?`<img class="preview" src="${escapeHtml(q.imageUrl)}" onerror="this.style.display='none'" alt="Question image preview">`:""}
+ <label>Answer options</label>${q.options.map((o,j)=>`<div class="option"><input type="radio" name="correct${i}" value="${j}" ${q.correct===j?"checked":""}><input type="text" data-option="${i}|${j}" placeholder="Option ${j+1}" value="${escapeHtml(o)}" style="width:85%;display:inline-block"></div>`).join("")}
+ <p class="muted">Select the radio button beside the correct answer.</p></div>`).join("");
+ $("builder").querySelectorAll("[data-text]").forEach(el=>el.oninput=()=>questions[+el.dataset.text].text=el.value);
+ $("builder").querySelectorAll("[data-image]").forEach(el=>el.onchange=()=>{questions[+el.dataset.image].imageUrl=el.value;renderBuilder()});
+ $("builder").querySelectorAll("[data-option]").forEach(el=>el.oninput=()=>{let [i,j]=el.dataset.option.split("|").map(Number);questions[i].options[j]=el.value});
+ $("builder").querySelectorAll("[data-emoji]").forEach(el=>el.onclick=()=>{let [i,e]=el.dataset.emoji.split("|");questions[+i].emoji=e;renderBuilder()});
+ $("builder").querySelectorAll("[data-remove]").forEach(el=>el.onclick=()=>{questions.splice(+el.dataset.remove,1);renderBuilder()});
+}
+function addQuestion(){if(questions.length>=10){$("createMsg").textContent="You can add only 10 questions.";return}questions.push(blankQuestion());renderBuilder()}
+$("addQuestion").onclick=addQuestion;
+async function createChallenge(){
+ const name=$("creatorName").value.trim();if(!name){alert("Enter your name.");return}
+ if(questions.length!==10){alert("Please create exactly 10 questions.");return}
+ for(let i=0;i<10;i++){let q=questions[i];if(!q.text.trim()||q.options.some(x=>!x.trim())||new Set(q.options.map(x=>x.trim())).size!==4){alert(`Question ${i+1}: add a question and four different options.`);return}}
+ $("createBtn").disabled=true;$("createMsg").textContent="Saving your challenge…";
+ try{
+  const id=crypto.randomUUID().replaceAll("-","").slice(0,20);
+  const publicQs=questions.map(({text,emoji,imageUrl,options})=>({text,emoji,imageUrl,options:options.map(x=>x.trim())}));
+  await setDoc(doc(db,"challenges",id),{ownerUid:uid,creatorName:name,questions:publicQs,createdAt:serverTimestamp()});
+  await setDoc(doc(db,"answerKeys",id),{ownerUid:uid,correctAnswers:questions.map(q=>q.correct),createdAt:serverTimestamp()});
+  const url=new URL(location.href);url.search="?id="+id;
+  $("shareUrl").value=url.toString();$("shareBox").classList.remove("hidden");$("createMsg").textContent="Challenge saved successfully!";
+  const saved=JSON.parse(localStorage.getItem("tf_my_challenges")||"[]");saved.unshift({id,name});localStorage.setItem("tf_my_challenges",JSON.stringify(saved));renderMyChallenges();
+ }catch(e){$("createMsg").textContent="Could not save: "+e.message}
+ $("createBtn").disabled=false;
+}
+$("createBtn").onclick=createChallenge;
+$("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText($("shareUrl").value);alert("Link copied!")}catch(e){$("shareUrl").select();alert("Please copy the link manually.")}};
+function renderMyChallenges(){const items=JSON.parse(localStorage.getItem("tf_my_challenges")||"[]");$("myChallenges").innerHTML=items.length?items.map(x=>`<button class="btn secondary" data-open="${x.id}">${escapeHtml(x.name)} — View results</button>`).join(""):"<p class='muted'>No challenges saved on this browser yet.</p>";$("myChallenges").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openDashboard(b.dataset.open))}
+async function loadFriend(id){
+ const snap=await getDoc(doc(db,"challenges",id));if(!snap.exists())throw Error("Challenge not found.");activeId=id;activeChallenge=snap.data();
+ $("friendHeading").textContent=activeChallenge.creatorName+" challenged you! 💜";
+ $("friend").classList.remove("hidden");show("friend");renderOne();
+}
+function renderOne(){
+ const q=activeChallenge.questions[current],chosen=answers[current];
+ $("progressBar").style.width=((current+1)/10*100)+"%";
+ $("oneQuestion").innerHTML=`<div class="qcard"><div class="muted">Question ${current+1} of 10</div><h2>${escapeHtml(q.emoji||"💜")} ${escapeHtml(q.text)}</h2>${q.imageUrl?`<img class="preview" src="${escapeHtml(q.imageUrl)}" alt="Question image">`:""}${q.options.map((o,j)=>`<label class="option"><input type="radio" name="friendAnswer" value="${j}" ${chosen===j?"checked":""}> ${escapeHtml(o)}</label>`).join("")}</div>`;
+ $("oneQuestion").querySelectorAll("input").forEach(el=>el.onchange=()=>answers[current]=Number(el.value));
+ $("prevBtn").disabled=current===0;$("nextBtn").textContent=current===9?"Submit answers 💌":"Next →";
+}
+$("prevBtn").onclick=()=>{if(current>0){current--;renderOne()}};
+$("nextBtn").onclick=async()=>{
+ if(answers[current]===undefined){$("friendMsg").textContent="Please select an answer.";return}
+ if(current<9){current++;renderOne();return}
+ const name=$("friendName").value.trim();if(!name){$("friendMsg").textContent="Please enter your name before submitting.";return}
+ $("nextBtn").disabled=true;
+ try{await addDoc(collection(db,"challenges",activeId,"submissions"),{friendName:name,answers:Array.from({length:10},(_,i)=>answers[i]),submittedAt:serverTimestamp()});show("done")}
+ catch(e){$("friendMsg").textContent="Submission failed: "+e.message;$("nextBtn").disabled=false}
+};
+async function openDashboard(id){
+ try{
+  const ch=await getDoc(doc(db,"challenges",id));if(!ch.exists())throw Error("Challenge not found.");
+  const data=ch.data();if(data.ownerUid!==uid)throw Error("This browser is not the creator account for this challenge.");
+  const key=await getDoc(doc(db,"answerKeys",id));if(!key.exists())throw Error("Answer key not found.");
+  const subs=await getDocs(query(collection(db,"challenges",id,"submissions"),orderBy("submittedAt","desc")));
+  let html=`<h2>${escapeHtml(data.creatorName)}'s challenge</h2><p class="muted">${subs.size} friend submission(s)</p>`;
+  if(!subs.size)html+="<p class='muted'>No friends have submitted answers yet.</p>";
+  subs.forEach(s=>{const v=s.data(),score=v.answers.reduce((n,a,i)=>n+(a===key.data().correctAnswers[i]?1:0),0);html+=`<div class="qcard"><h2>${escapeHtml(v.friendName)} — <span class="score">${score}/10 ${score<5?"😢":"🥰"}</span></h2>${data.questions.map((q,i)=>`<p><b>${i+1}. ${escapeHtml(q.text)}</b><br>Your friend: ${escapeHtml(q.options[v.answers[i]]||"—")}<br>Correct: ${escapeHtml(q.options[key.data().correctAnswers[i]])}</p>`).join("")}</div>`});
+  $("dashContent").innerHTML=html;show("dashboard");
+ }catch(e){alert(e.message)}
+}
+$("dashboardBtn").onclick=()=>{const saved=JSON.parse(localStorage.getItem("tf_my_challenges")||"[]");if(saved.length)openDashboard(saved[0].id)};
+async function start(){
+ try{await signInAnonymously(auth);onAuthStateChanged(auth,user=>{if(!user)return;uid=user.uid;const id=new URLSearchParams(location.search).get("id");if(id){loadFriend(id).catch(e=>{show("friend");$("friendMsg").textContent=e.message})}else{questions=Array.from({length:10},blankQuestion);renderBuilder();renderMyChallenges();show("creator")}})}
+ catch(e){$("loading").textContent="Firebase connection error: "+e.message}
+}
+start();
+</script></body></html>
