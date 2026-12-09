@@ -4,31 +4,34 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>True Friend Challenge</title>
 <style>
-:root{--bg:#071c2d;--panel:#102b43;--panel2:#173751;--pink:#ff4fa3;--purple:#9b72ff;--text:#f6f2ff;--muted:#b8c5d8}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#17395b,var(--bg) 65%);font-family:Arial,sans-serif;color:var(--text);padding:18px}
-.wrap{max-width:760px;margin:20px auto;background:rgba(13,36,57,.96);border:1px solid #31516d;border-radius:24px;padding:22px;box-shadow:0 0 28px #8a55ff24}
-h1{text-align:center;color:#ff75b7;text-shadow:0 0 16px #ff4fa366;margin:4px 0}h2{color:#d8c7ff}.sub{text-align:center;color:var(--muted)}
-.card,.qcard{background:var(--panel);border:1px solid #31516d;border-radius:16px;padding:15px;margin:13px 0}
-input[type=text],input[type=url],textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #526d8b;background:#091f32;color:white;font-size:16px;margin:6px 0}
-textarea{min-height:65px;resize:vertical}label{display:block;margin:9px 0;color:#edf2ff}.muted{color:var(--muted);font-size:13px}.btn{border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(100deg,var(--purple),var(--pink));color:white;font-weight:bold;font-size:15px;width:100%;margin:7px 0;box-shadow:0 0 15px #9b72ff44;cursor:pointer}.btn.secondary{background:#244763;box-shadow:none}.btn.small{width:auto;padding:8px 11px;margin:4px}.hidden{display:none!important}.option{display:block;padding:10px;background:#173751;border-radius:10px;margin:7px 0}.option input{margin-right:8px}.emojirow{display:flex;gap:6px;flex-wrap:wrap}.emoji{background:#244763;border:1px solid #52708e;border-radius:9px;padding:7px;font-size:22px;cursor:pointer}.emoji.chosen{border:2px solid var(--pink);background:#49305d}.preview{max-width:100%;max-height:190px;display:block;margin:8px auto;border-radius:12px}.progress{height:8px;background:#28465e;border-radius:9px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink))}.status{color:#ffd0e6;white-space:pre-wrap}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.score{font-size:25px;color:#ff8fc4;font-weight:bold}.qtitle{font-weight:bold}.tiny{font-size:12px;color:#bdcce0}
+ :root{--bg:#f4f1e9;--panel:#fffdf8;--panel2:#f1eee5;--green:#315b45;--green2:#47785b;--coral:#d98270;--text:#27372e;--muted:#718076}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f7f4ed,var(--bg));font-family:Arial,sans-serif;color:var(--text);padding:16px}
+.wrap{max-width:760px;margin:18px auto;background:#fffdf8;border:1px solid #e6e1d5;border-radius:22px;padding:20px;box-shadow:0 10px 30px #344a3510}
+h1{text-align:center;color:var(--green);margin:4px 0}h2{color:var(--green)}.sub{text-align:center;color:var(--muted)}
+.card,.qcard{background:var(--panel);border:1px solid #e7e2d7;border-radius:15px;padding:15px;margin:13px 0}
+input[type=text],input[type=url],textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #d8d9ce;background:#fff;color:var(--text);font-size:16px;margin:6px 0}
+textarea{min-height:65px;resize:vertical}label{display:block;margin:9px 0;color:var(--text)}.muted{color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:11px;padding:13px 16px;background:var(--green);color:white;font-weight:bold;font-size:15px;width:100%;margin:7px 0;cursor:pointer}.btn:hover{background:var(--green2)}.btn.secondary{background:#e9eee7;color:var(--green)}.btn.small{width:auto;padding:8px 11px;margin:4px}.hidden{display:none!important}
+.option{display:block;padding:10px;background:#f3f2eb;border:1px solid #e6e4da;border-radius:10px;margin:7px 0}.option input{margin-right:8px}.emojirow{display:flex;gap:6px;flex-wrap:wrap}.emoji{background:#f1eee5;border:1px solid #ddd8ca;border-radius:9px;padding:7px;font-size:22px;cursor:pointer}.emoji.chosen{border:2px solid var(--coral);background:#f9e9e4}.preview{max-width:100%;max-height:190px;display:block;margin:8px auto;border-radius:12px}
+.progress{height:8px;background:#e8e7de;border-radius:9px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:var(--coral)}.status{color:#a45d4d;white-space:pre-wrap}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.score{font-size:25px;color:var(--green);font-weight:bold}.qtitle{font-weight:bold}.tiny{font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body><main class="wrap">
 <h1>💜 True Friend Challenge 💗</h1><p class="sub">Create your own questions. Challenge your bestie!</p>
 <div id="loading" class="card">Connecting securely to Firebase…</div>
 <section id="creator" class="hidden">
- <div class="card"><h2>✨ Create your challenge</h2><label>Your name</label><input id="creatorName" type="text" maxlength="35" placeholder="Enter your name"><p class="muted">Create 10 questions. Add your own emojis and optional image links, then choose the correct answer.</p></div>
- <div id="builder"></div>
- <button class="btn secondary" id="addQuestion">＋ Add a question</button>
- <button class="btn" id="createBtn">Create my challenge link 💌</button><p id="createMsg" class="status"></p>
+ <div class="card"><h2>✨ Create your challenge</h2><label>Your name</label><input id="creatorName" type="text" maxlength="35" placeholder="Enter your name"><p class="muted">Choose 10 of the 20 funny questions, then edit questions and options or add your own. Keep exactly 10 before creating your challenge.</p></div>
+ <div id="bankPicker" class="card"><h2>📝 Choose your 10 questions</h2><p class="muted">Select 10 questions to start. You can edit them, add your own, and remove extras before creating.</p><div id="bankChoices"></div><p id="selectionCount" class="status">0 of 10 selected</p><button class="btn" id="useSelected">Continue with selected 10 →</button></div>
+ <div id="builder" class="hidden"></div>
+ <button class="btn secondary hidden" id="addQuestion">＋ Add a question</button>
+ <button class="btn hidden" id="createBtn">Create my challenge link 💌</button><p id="createMsg" class="status"></p>
  <div id="shareBox" class="card hidden"><h2>🎉 Your link is ready!</h2><input id="shareUrl" readonly><button class="btn" id="copyBtn">Copy challenge link</button><button class="btn secondary" id="dashboardBtn">Open my creator dashboard</button></div>
  <div class="card"><h2>📊 My challenges</h2><p class="muted">Challenges created on this browser.</p><div id="myChallenges"></div></div>
 </section>
 <section id="friend" class="hidden">
  <div class="card"><h2 id="friendHeading">Your friend challenged you!</h2><label>Your name</label><input id="friendName" type="text" maxlength="35" placeholder="Enter your name"><div class="progress"><div class="bar" id="progressBar"></div></div><div id="oneQuestion"></div><div class="row"><button class="btn secondary" id="prevBtn">← Back</button><button class="btn" id="nextBtn">Next →</button></div><p id="friendMsg" class="status"></p></div>
 </section>
-<section id="done" class="hidden card"><div style="text-align:center;font-size:64px">💌</div><h2 style="text-align:center">Answers submitted!</h2><p class="sub">Your friend will see your answers and friendship score in their creator dashboard. Thanks for playing!</p><button class="btn secondary" id="viewLeaderboardBtn">🏆 View leaderboard</button><button class="btn" id="createOwnDoneBtn">✨ Create Your Own Quiz</button></section>
-<section id="leaderboard" class="hidden"><div class="card"><h2>🏆 Friendship leaderboard</h2><p class="muted" id="leaderboardCaption">See how friends ranked.</p><div id="leaderboardContent"></div><button class="btn" id="createOwnLeaderboardBtn">✨ Create Your Own Quiz</button><button class="btn secondary" id="leaderboardHomeBtn">← Back to home</button></div></section>
+<section id="done" class="hidden card"><div style="text-align:center;font-size:64px">💌</div><h2 style="text-align:center">Answers submitted!</h2><p class="sub">Your answers are private. The creator will publish the scores before the leaderboard appears.</p><button class="btn" id="leaderboardBtn">View friends leaderboard 🏆</button><div id="leaderboardContent"></div></section>
 <section id="dashboard" class="hidden">
  <div class="card"><h2>🔐 Creator dashboard</h2><p class="muted">Only the creator account on this browser can view the answer key and scores.</p><div id="dashContent"></div></div>
 </section>
@@ -41,13 +44,33 @@ import {getFirestore,doc,setDoc,getDoc,collection,addDoc,getDocs,query,orderBy,s
 const firebaseConfig = {"apiKey": "AIzaSyDSBtGd3EvVBroA2pTZq0zWaqjMM3C_xtg", "authDomain": "true-friend-challenge.firebaseapp.com", "projectId": "true-friend-challenge", "storageBucket": "true-friend-challenge.firebasestorage.app", "messagingSenderId": "745048864840", "appId": "1:745048864840:web:9f3a47a7a58f66360c007d", "measurementId": "G-RDX5YZWXSK"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
-let uid=null,questions=[],current=0,answers={},activeId=null,activeChallenge=null;
-const HOME_URL="https://roginis11.github.io/true-friend-challenge/";
+let uid=null,questions=[],current=0,answers={},activeId=null,activeChallenge=null,mySubmissionId=null,optionOrders=[];
 const emojis=["💜","❤️","🥰","😂","😎","🥺","🌸","✨","🔥","🎀","🐼","🐱","🐻","🍕","🎧","⚽","🌈","⭐","💐","🦋"];
-function show(id){["loading","creator","friend","done","dashboard","leaderboard"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
-function goHome(){location.href=HOME_URL;}
+const questionBank=[
+ {text:"What is my favourite animal?",options:["Panda","Cat","Dog","Penguin"],emoji:"🐼"},
+ {text:"Where would I happily disappear for a weekend?",options:["Beach","Mountains","Amusement park","A cosy room"],emoji:"🏝️"},
+ {text:"What food can instantly make my day better?",options:["Biriyani","Pizza","Ice cream","Dosa"],emoji:"🍕"},
+ {text:"What do I do first after waking up?",options:["Check my phone","Go back to sleep","Drink water","Look for food"],emoji:"📱"},
+ {text:"If I could have one superpower, what would I choose?",options:["Read minds","Fly","Time travel","Become invisible"],emoji:"🦸"},
+ {text:"Which one describes me best?",options:["Cute but dangerous","Silent observer","Full-time comedian","Professional sleeper"],emoji:"😂"},
+ {text:"What is my most likely shopping choice?",options:["Clothes","Snacks","Books","Things I don't need"],emoji:"🛍️"},
+ {text:"If I get lost, what will I do?",options:["Use Google Maps","Ask someone","Pretend I know the way","Panic first"],emoji:"🗺️"},
+ {text:"Which animal matches my personality?",options:["Lazy panda","Angry cat","Loyal dog","Naughty monkey"],emoji:"🐒"},
+ {text:"What is my dream travel destination?",options:["Paris","Maldives","Japan","Switzerland"],emoji:"✈️"},
+ {text:"What do I usually do when I am bored?",options:["Scroll my phone","Sleep","Listen to music","Disturb my friends"],emoji:"🥱"},
+ {text:"Which movie genre would I pick?",options:["Comedy","Horror","Romance","Action"],emoji:"🎬"},
+ {text:"What is my biggest weakness?",options:["Good food","Cute things","Online shopping","Sleep"],emoji:"🤭"},
+ {text:"What would I bring to a deserted island?",options:["My phone","Food","My best friend","A pillow"],emoji:"🏝️"},
+ {text:"What is my reaction to unexpected plans?",options:["Let's go!","Why me?","Need details first","I'll decide after sleeping"],emoji:"😆"},
+ {text:"Which drink am I most likely to choose?",options:["Coffee","Tea","Milkshake","Fresh juice"],emoji:"🥤"},
+ {text:"What is my hidden talent?",options:["Making people laugh","Overthinking","Sleeping anywhere","Eating a lot"],emoji:"😎"},
+ {text:"If I became famous, it would be for…",options:["My comedy","My talent","My style","My silly mistakes"],emoji:"🌟"},
+ {text:"What kind of weather do I love most?",options:["Rainy","Cold and cloudy","Sunny","Windy"],emoji:"🌧️"},
+ {text:"What is my perfect lazy-day plan?",options:["Sleep and snacks","Movies all day","Music and daydreaming","Chat with friends"],emoji:"🛋️"}
+];
+function show(id){["loading","creator","friend","done","dashboard"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function blankQuestion(){return {text:"",emoji:"💜",imageUrl:"",options:["","","",""],correct:0}}
+function blankQuestion(){return {text:"",emoji:"💜",imageUrl:"",options:["","","",""],correct:null}}
 function renderBuilder(){
  $("builder").innerHTML=questions.map((q,i)=>`<div class="qcard" data-i="${i}"><div class="row"><h2>Question ${i+1}</h2><button class="btn small secondary" data-remove="${i}" ${questions.length<=1?"disabled":""}>Remove</button></div>
  <label>Question text</label><textarea data-text="${i}" placeholder="Type your own question">${escapeHtml(q.text)}</textarea>
@@ -55,19 +78,31 @@ function renderBuilder(){
  <label>Image URL (optional)</label><input type="url" data-image="${i}" placeholder="Paste an image link (https://…)" value="${escapeHtml(q.imageUrl)}">
  ${q.imageUrl?`<img class="preview" src="${escapeHtml(q.imageUrl)}" onerror="this.style.display='none'" alt="Question image preview">`:""}
  <label>Answer options</label>${q.options.map((o,j)=>`<div class="option"><input type="radio" name="correct${i}" value="${j}" ${q.correct===j?"checked":""}><input type="text" data-option="${i}|${j}" placeholder="Option ${j+1}" value="${escapeHtml(o)}" style="width:85%;display:inline-block"></div>`).join("")}
- <p class="muted">Select the radio button beside the correct answer.</p></div>`).join("");
+ <p class="muted">Select one radio button beside the correct answer. No answer is preselected.</p></div>`).join("");
  $("builder").querySelectorAll("[data-text]").forEach(el=>el.oninput=()=>questions[+el.dataset.text].text=el.value);
  $("builder").querySelectorAll("[data-image]").forEach(el=>el.onchange=()=>{questions[+el.dataset.image].imageUrl=el.value;renderBuilder()});
  $("builder").querySelectorAll("[data-option]").forEach(el=>el.oninput=()=>{let [i,j]=el.dataset.option.split("|").map(Number);questions[i].options[j]=el.value});
+ $("builder").querySelectorAll("input[type=radio]").forEach(el=>el.onchange=()=>{let i=Number(el.name.replace("correct", ""));questions[i].correct=Number(el.value)});
  $("builder").querySelectorAll("[data-emoji]").forEach(el=>el.onclick=()=>{let [i,e]=el.dataset.emoji.split("|");questions[+i].emoji=e;renderBuilder()});
  $("builder").querySelectorAll("[data-remove]").forEach(el=>el.onclick=()=>{questions.splice(+el.dataset.remove,1);renderBuilder()});
 }
-function addQuestion(){if(questions.length>=10){$("createMsg").textContent="You can add only 10 questions.";return}questions.push(blankQuestion());renderBuilder()}
+function renderQuestionPicker(){
+ $("bankChoices").innerHTML=questionBank.map((q,i)=>`<label class="option"><input type="checkbox" data-bank="${i}" ${i<10?"":""}> ${i+1}. ${escapeHtml(q.text)}</label>`).join("");
+ const update=()=>{const count=$("bankChoices").querySelectorAll("input:checked").length;$("selectionCount").textContent=`${count} of 10 selected`;$("useSelected").disabled=count!==10};
+ $("bankChoices").querySelectorAll("input").forEach(el=>el.onchange=()=>{const selected=$("bankChoices").querySelectorAll("input:checked");if(selected.length>10){el.checked=false;alert("Choose only 10 questions.")}update()});update();
+}
+$("useSelected").onclick=()=>{
+ const chosen=[...$("bankChoices").querySelectorAll("input:checked")].map(el=>questionBank[Number(el.dataset.bank)]);
+ if(chosen.length!==10){alert("Please select exactly 10 questions.");return}
+ questions=chosen.map(q=>({text:q.text,emoji:q.emoji,imageUrl:"",options:[...q.options],correct:null}));
+ $("bankPicker").classList.add("hidden");$("builder").classList.remove("hidden");$("addQuestion").classList.remove("hidden");$("createBtn").classList.remove("hidden");renderBuilder();
+};
+function addQuestion(){if(questions.length>=20){$("createMsg").textContent="You can add up to 20 questions while editing. Keep exactly 10 before creating.";return}questions.push(blankQuestion());renderBuilder();$("createMsg").textContent="Added a custom question. Remove any extra question so you have exactly 10."}
 $("addQuestion").onclick=addQuestion;
 async function createChallenge(){
  const name=$("creatorName").value.trim();if(!name){alert("Enter your name.");return}
  if(questions.length!==10){alert("Please create exactly 10 questions.");return}
- for(let i=0;i<10;i++){let q=questions[i];if(!q.text.trim()||q.options.some(x=>!x.trim())||new Set(q.options.map(x=>x.trim())).size!==4){alert(`Question ${i+1}: add a question and four different options.`);return}}
+ for(let i=0;i<10;i++){let q=questions[i];if(!q.text.trim()||q.options.length!==4||q.options.some(x=>!x.trim())||new Set(q.options.map(x=>x.trim())).size!==4){alert(`Question ${i+1}: add a question and four different options.`);return}if(!Number.isInteger(q.correct)||q.correct<0||q.correct>3){alert(`Question ${i+1}: please select the correct answer. No option is selected automatically.`);return}}
  $("createBtn").disabled=true;$("createMsg").textContent="Saving your challenge…";
  try{
   const id=crypto.randomUUID().replaceAll("-","").slice(0,20);
@@ -91,7 +126,7 @@ async function loadFriend(id){
 function renderOne(){
  const q=activeChallenge.questions[current],chosen=answers[current];
  $("progressBar").style.width=((current+1)/10*100)+"%";
- $("oneQuestion").innerHTML=`<div class="qcard"><div class="muted">Question ${current+1} of 10</div><h2>${escapeHtml(q.emoji||"💜")} ${escapeHtml(q.text)}</h2>${q.imageUrl?`<img class="preview" src="${escapeHtml(q.imageUrl)}" alt="Question image">`:""}${q.options.map((o,j)=>`<label class="option"><input type="radio" name="friendAnswer" value="${j}" ${chosen===j?"checked":""}> ${escapeHtml(o)}</label>`).join("")}</div>`;
+ $("oneQuestion").innerHTML=`<div class="qcard"><div class="muted">Question ${current+1} of 10</div><h2>${escapeHtml(q.emoji||"💜")} ${escapeHtml(q.text)}</h2>${q.imageUrl?`<img class="preview" src="${escapeHtml(q.imageUrl)}" alt="Question image">`:""}${(optionOrders[current]||q.options.map((_,i)=>i)).map(j=>`<label class="option"><input type="radio" name="friendAnswer" value="${j}" ${chosen===j?"checked":""}> ${escapeHtml(q.options[j])}</label>`).join("")}</div>`;
  $("oneQuestion").querySelectorAll("input").forEach(el=>el.onchange=()=>answers[current]=Number(el.value));
  $("prevBtn").disabled=current===0;$("nextBtn").textContent=current===9?"Submit answers 💌":"Next →";
 }
@@ -101,7 +136,7 @@ $("nextBtn").onclick=async()=>{
  if(current<9){current++;renderOne();return}
  const name=$("friendName").value.trim();if(!name){$("friendMsg").textContent="Please enter your name before submitting.";return}
  $("nextBtn").disabled=true;
- try{await addDoc(collection(db,"challenges",activeId,"submissions"),{friendName:name,answers:Array.from({length:10},(_,i)=>answers[i]),submittedAt:serverTimestamp()});show("done")}
+ try{const submitted=await addDoc(collection(db,"challenges",activeId,"submissions"),{friendName:name,answers:Array.from({length:10},(_,i)=>answers[i]),submittedAt:serverTimestamp()});mySubmissionId=submitted.id;$("leaderboardContent").innerHTML="<p class='muted'>Results are not published yet. Try again after the creator publishes the leaderboard.</p>";show("done")}
  catch(e){$("friendMsg").textContent="Submission failed: "+e.message;$("nextBtn").disabled=false}
 };
 async function openDashboard(id){
@@ -110,21 +145,48 @@ async function openDashboard(id){
   const data=ch.data();if(data.ownerUid!==uid)throw Error("This browser is not the creator account for this challenge.");
   const key=await getDoc(doc(db,"answerKeys",id));if(!key.exists())throw Error("Answer key not found.");
   const subs=await getDocs(query(collection(db,"challenges",id,"submissions"),orderBy("submittedAt","desc")));
-  let html=`<h2>${escapeHtml(data.creatorName)}'s challenge</h2><p class="muted">${subs.size} friend submission(s)</p><button class="btn" id="publishLeaderboardBtn">🏆 Publish / Update leaderboard</button><p class="muted">Friends can view the leaderboard after you publish it.</p>`;
-  if(!subs.size)html+="<p class='muted'>No friends have submitted answers yet.</p>";
-  const ranked=[];subs.forEach(s=>{const v=s.data(),score=v.answers.reduce((n,a,i)=>n+(a===key.data().correctAnswers[i]?1:0),0);ranked.push({id:s.id,friendName:v.friendName,score});html+=`<div class="qcard"><h2>${escapeHtml(v.friendName)} — <span class="score">${score}/10 ${score<5?"😢":"🥰"}</span></h2>${data.questions.map((q,i)=>`<p><b>${i+1}. ${escapeHtml(q.text)}</b><br>Your friend: ${escapeHtml(q.options[v.answers[i]]||"—")}<br>Correct: ${escapeHtml(q.options[key.data().correctAnswers[i]])}</p>`).join("")}</div>`});
-  $("dashContent").innerHTML=html;show("dashboard");
-  $("publishLeaderboardBtn").onclick=async()=>{try{ranked.sort((a,b)=>b.score-a.score||a.friendName.localeCompare(b.friendName));for(let i=0;i<ranked.length;i++){await setDoc(doc(db,"challenges",id,"leaderboard",String(i+1)),{friendName:ranked[i].friendName,score:ranked[i].score,rank:i+1,updatedAt:serverTimestamp()});}alert("Leaderboard published! Share this link with your friends: "+new URL("?leaderboard="+id,HOME_URL).toString());}catch(err){alert("Could not publish leaderboard: "+err.message)}};
+  const results=[];
+  subs.forEach(s=>{const v=s.data(),score=v.answers.reduce((n,a,i)=>n+(a===key.data().correctAnswers[i]?1:0),0);results.push({id:s.id,friendName:v.friendName,score,submittedAt:v.submittedAt||null,answers:v.answers})});
+  const ranked=[...results].sort((a,b)=>b.score-a.score||((a.submittedAt?.toMillis?.()||0)-(b.submittedAt?.toMillis?.()||0)));
+  let htmlOut=`<h2>${escapeHtml(data.creatorName)}'s challenge</h2><p class="muted">${subs.size} friend submission(s)</p>
+  <button class="btn" id="publishLeaderboardBtn">Publish / update friends leaderboard 🏆</button>
+  <p class="muted">Only names, scores and ranks are published. Answers and correct answers stay private.</p>
+  <div id="publishStatus" class="status"></div><h2>🏆 Score preview</h2>`;
+  if(!ranked.length)htmlOut+="<p class='muted'>No friends have submitted answers yet.</p>";
+  ranked.forEach((v,i)=>{const rank=i===0?1:(v.score===ranked[i-1].score?ranked[i-1].rank:i+1);v.rank=rank;htmlOut+=`<div class="qcard"><h2>${rank===1?"🥇":rank===2?"🥈":rank===3?"🥉":"🏅"} ${rank}. ${escapeHtml(v.friendName)} — <span class="score">${v.score}/10 ${v.score<5?"😢":"🥰"}</span></h2></div>`});
+  htmlOut+=`<h2>🔎 Private answer details</h2>`;
+  results.forEach(v=>{htmlOut+=`<div class="qcard"><h2>${escapeHtml(v.friendName)} — <span class="score">${v.score}/10 ${v.score<5?"😢":"🥰"}</span></h2>${data.questions.map((q,i)=>`<p><b>${i+1}. ${escapeHtml(q.text)}</b><br>Your friend: ${escapeHtml(q.options[v.answers[i]]||"—")}<br>Correct: ${escapeHtml(q.options[key.data().correctAnswers[i]])}</p>`).join("")}</div>`});
+  $("dashContent").innerHTML=htmlOut;show("dashboard");
+  $("publishLeaderboardBtn").onclick=async()=>{
+    const button=$("publishLeaderboardBtn");button.disabled=true;$("publishStatus").textContent="Publishing scores…";
+    try{
+      for(const v of ranked){
+        await setDoc(doc(db,"challenges",id,"leaderboard",v.id),{
+          friendName:v.friendName,score:v.score,rank:v.rank,publishedAt:serverTimestamp()
+        });
+      }
+      $("publishStatus").textContent="Leaderboard published! Friends can now view the ranks.";
+    }catch(err){$("publishStatus").textContent="Could not publish: "+err.message}
+    button.disabled=false;
+  };
  }catch(e){alert(e.message)}
 }
-async function loadLeaderboard(id){
- try{const ch=await getDoc(doc(db,"challenges",id));if(!ch.exists())throw Error("Challenge not found.");const data=ch.data();const snap=await getDocs(collection(db,"challenges",id,"leaderboard"));const rows=[];snap.forEach(d=>rows.push(d.data()));rows.sort((a,b)=>a.rank-b.rank);$("leaderboardCaption").textContent=data.creatorName+"'s challenge leaderboard";$("leaderboardContent").innerHTML=rows.length?rows.map(r=>`<div class="qcard row"><div style="flex:0 0 54px;font-size:24px">${r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":("#"+r.rank)}</div><div><b>${escapeHtml(r.friendName)}</b><div class="muted">Friendship score</div></div><div class="score">${r.score}/10</div></div>`).join("") : "<p class='muted'>The creator has not published the leaderboard yet.</p>";show("leaderboard");}catch(e){show("leaderboard");$("leaderboardContent").textContent=e.message;}
+async function showLeaderboard(){
+ try{
+  const snap=await getDocs(collection(db,"challenges",activeId,"leaderboard"));
+  if(!snap.size){$("leaderboardContent").innerHTML="<p class='muted'>The creator has not published the leaderboard yet. Please check again later.</p>";return}
+  const rows=[];snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+  rows.sort((a,b)=>b.score-a.score||a.rank-b.rank);
+  const mine=rows.find(x=>x.id===mySubmissionId);
+  let out=mine?`<p class="score">Your score: ${mine.score}/10 · Rank: ${mine.rank}</p>`:"";
+  out+="<h2>🏆 Friends leaderboard</h2>";
+  rows.forEach((v,i)=>{const medal=v.rank===1?"🥇":v.rank===2?"🥈":v.rank===3?"🥉":"🏅";out+=`<div class="qcard"><b>${medal} ${v.rank}. ${escapeHtml(v.friendName)}</b><span class="score" style="float:right">${v.score}/10</span></div>`});
+  $("leaderboardContent").innerHTML=out;
+ }catch(e){$("leaderboardContent").innerHTML="<p class='status'>Could not load leaderboard: "+escapeHtml(e.message)+"</p>"}
 }
-$("createOwnDoneBtn").onclick=goHome;$("createOwnLeaderboardBtn").onclick=goHome;$("leaderboardHomeBtn").onclick=goHome;
-$("viewLeaderboardBtn").onclick=()=>{if(activeId)location.href=HOME_URL+"?leaderboard="+activeId;else alert("Leaderboard link is not available.")};
-$("dashboardBtn").onclick=()=>{const saved=JSON.parse(localStorage.getItem("tf_my_challenges")||"[]");if(saved.length)openDashboard(saved[0].id)};
+$("leaderboardBtn").onclick=showLeaderboard;
 async function start(){
- try{await signInAnonymously(auth);onAuthStateChanged(auth,user=>{if(!user)return;uid=user.uid;const params=new URLSearchParams(location.search);const id=params.get("id"),leaderboardId=params.get("leaderboard");if(leaderboardId){loadLeaderboard(leaderboardId)}else if(id){loadFriend(id).catch(e=>{show("friend");$("friendMsg").textContent=e.message})}else{questions=Array.from({length:10},blankQuestion);renderBuilder();renderMyChallenges();show("creator")}})}
+ try{await signInAnonymously(auth);onAuthStateChanged(auth,user=>{if(!user)return;uid=user.uid;const id=new URLSearchParams(location.search).get("id");if(id){loadFriend(id).catch(e=>{show("friend");$("friendMsg").textContent=e.message})}else{questions=[];renderQuestionPicker();renderMyChallenges();show("creator")}})}
  catch(e){$("loading").textContent="Firebase connection error: "+e.message}
 }
 start();

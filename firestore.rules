@@ -1,15 +1,32 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isChallengeOwner(challengeId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/challenges/$(challengeId)).data.ownerUid == request.auth.uid;
+    }
 
     match /challenges/{challengeId} {
-      allow read: if signedIn();
+      // Friends can open a challenge when they have its unique link.
+      allow get: if signedIn();
+
+      // Only the creator can list their own challenges.
+      allow list: if signedIn()
+        && resource.data.ownerUid == request.auth.uid;
+
       allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.creatorName is string
         && request.resource.data.questions is list
-        && request.resource.data.questions.size() == 10;
+        && request.resource.data.questions.size() == 10
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'creatorName', 'questions', 'createdAt'
+        ]);
+
       allow update, delete: if false;
 
       match /submissions/{submissionId} {
@@ -19,34 +36,40 @@ service cloud.firestore {
           && request.resource.data.answers is list
           && request.resource.data.answers.size() == 10
           && exists(/databases/$(database)/documents/challenges/$(challengeId));
-        allow read: if signedIn()
-          && get(/databases/$(database)/documents/challenges/$(challengeId)).data.ownerUid == request.auth.uid;
+
+        allow read: if isChallengeOwner(challengeId);
         allow update, delete: if false;
       }
 
       match /leaderboard/{entryId} {
         allow read: if signedIn();
-        allow create, update: if signedIn()
-          && get(/databases/$(database)/documents/challenges/$(challengeId)).data.ownerUid == request.auth.uid
+
+        allow create, update: if isChallengeOwner(challengeId)
           && request.resource.data.friendName is string
           && request.resource.data.score is int
           && request.resource.data.score >= 0
           && request.resource.data.score <= 10
           && request.resource.data.rank is int
           && request.resource.data.rank >= 1;
-        allow delete: if signedIn()
-          && get(/databases/$(database)/documents/challenges/$(challengeId)).data.ownerUid == request.auth.uid;
+
+        allow delete: if isChallengeOwner(challengeId);
       }
     }
 
     match /answerKeys/{challengeId} {
-      allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow read: if signedIn()
+        && resource.data.ownerUid == request.auth.uid;
+
       allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.correctAnswers is list
         && request.resource.data.correctAnswers.size() == 10
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'correctAnswers', 'createdAt'
+        ])
         && exists(/databases/$(database)/documents/challenges/$(challengeId))
         && get(/databases/$(database)/documents/challenges/$(challengeId)).data.ownerUid == request.auth.uid;
+
       allow update, delete: if false;
     }
   }
