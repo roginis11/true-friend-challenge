@@ -31,7 +31,7 @@ textarea{min-height:65px;resize:vertical}label{display:block;margin:9px 0;color:
 <section id="friend" class="hidden">
  <div class="card"><h2 id="friendHeading">Your friend challenged you!</h2><label>Your name</label><input id="friendName" type="text" maxlength="35" placeholder="Enter your name"><div class="progress"><div class="bar" id="progressBar"></div></div><div id="oneQuestion"></div><div class="row"><button class="btn secondary" id="prevBtn">← Back</button><button class="btn" id="nextBtn">Next →</button></div><p id="friendMsg" class="status"></p></div>
 </section>
-<section id="done" class="hidden card"><div style="text-align:center;font-size:64px">💌</div><h2 style="text-align:center">Answers submitted!</h2><p class="sub">Your answers are private. The creator will publish the scores before the leaderboard appears.</p><button class="btn" id="leaderboardBtn">View friends leaderboard 🏆</button><div id="leaderboardContent"></div></section>
+<section id="done" class="hidden card"><div style="text-align:center;font-size:64px">💌</div><h2 style="text-align:center">Answers submitted!</h2><p class="sub">Your answers are private. The creator will publish the scores before the leaderboard appears.</p><button class="btn" id="leaderboardBtn">View friends leaderboard 🏆</button><div id="leaderboardContent"></div><button class="btn secondary" id="createOwnBtn" style="margin-top:14px">✨ Create Your Own Quiz</button></section>
 <section id="dashboard" class="hidden">
  <div class="card"><h2>🔐 Creator dashboard</h2><p class="muted">Only the creator account on this browser can view the answer key and scores.</p><div id="dashContent"></div></div>
 </section>
@@ -185,6 +185,22 @@ async function showLeaderboard(){
  }catch(e){$("leaderboardContent").innerHTML="<p class='status'>Could not load leaderboard: "+escapeHtml(e.message)+"</p>"}
 }
 $("leaderboardBtn").onclick=showLeaderboard;
+$("createOwnBtn").onclick=()=>{
+ questions=[];
+ $("creatorName").value="";
+ $("createMsg").textContent="";
+ $("shareBox").classList.add("hidden");
+ $("shareUrl").value="";
+ $("builder").innerHTML="";
+ $("builder").classList.add("hidden");
+ $("bankPicker").classList.remove("hidden");
+ $("addQuestion").classList.add("hidden");
+ $("createBtn").classList.add("hidden");
+ $("createBtn").disabled=false;
+ renderQuestionPicker();
+ show("creator");
+ window.scrollTo({top:0,behavior:"smooth"});
+};
 async function start(){
  try{await signInAnonymously(auth);onAuthStateChanged(auth,user=>{if(!user)return;uid=user.uid;const id=new URLSearchParams(location.search).get("id");if(id){loadFriend(id).catch(e=>{show("friend");$("friendMsg").textContent=e.message})}else{questions=[];renderQuestionPicker();renderMyChallenges();show("creator")}})}
  catch(e){$("loading").textContent="Firebase connection error: "+e.message}
